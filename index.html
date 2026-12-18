@@ -8,10 +8,9 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#06112b" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
-  <!-- Fondo ambiental con la foto de la cancha real -->
   <div class="stadium-bg" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -27,23 +26,33 @@
     <div class="header-actions">
       <button type="button" id="btn-modo-dia" class="btn-action btn-secondary" aria-pressed="false" title="Aumentar contraste para lectura bajo luz solar">☀ Día</button>
       <button type="button" id="btn-editar-nomina" class="btn-action" title="Editar jugadores, dorsales y estadísticas">✏️ Nómina</button>
-      <button type="button" id="btn-reset-campo" class="btn-action btn-secondary" title="Restaurar posiciones 1-2-3-1">↺ Reset</button>
+      <button type="button" id="btn-reset-campo" class="btn-action btn-secondary" title="Restaurar posiciones del sistema actual">↺ Reset</button>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Secciones tácticas">
     <button type="button" role="tab" aria-selected="true" aria-controls="tab-campo" id="btn-tab-campo" class="tab-btn active" data-tab="campo">🗺 Campo</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="tab-estrategia" id="btn-tab-estrategia" class="tab-btn" data-tab="estrategia">🧠 Estrategia</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="tab-tactica" id="btn-tab-tactica" class="tab-btn" data-tab="tactica">⚙️ Táctica</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-tactica" id="btn-tab-tactica" class="tab-btn" data-tab="tactica">🎯 Táctica</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="tab-contra" id="btn-tab-contra" class="tab-btn" data-tab="contra">⚡ Contra</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-equipo" id="btn-tab-equipo" class="tab-btn" data-tab="equipo">👥 Equipo</button>
   </nav>
 
   <main class="container">
     <!-- TAB 1: CAMPO -->
     <section id="tab-campo" role="tabpanel" aria-labelledby="btn-tab-campo" class="tab-panel active">
-      <div class="toolbar-info">
-        <span class="sys-pill">Sistema <strong>1 · 2 · 3 · 1</strong></span>
-        <span id="estado-modo" aria-live="polite">Arrastra en cancha · Toca suplente + titular para cambiar</span>
+      <div class="toolbar-stack">
+        <div class="toolbar-info">
+          <span class="sys-pill">Sistema <strong id="sistema-activo-label">1 · 2 · 3 · 1</strong></span>
+          <span id="estado-modo" aria-live="polite">Arrastra en cancha · Toca suplente + titular para cambiar</span>
+        </div>
+
+        <div class="formation-switcher" role="group" aria-label="Cambiar sistema táctico">
+          <button type="button" class="btn-formation active" data-sistema="1-2-3-1">1-2-3-1</button>
+          <button type="button" class="btn-formation" data-sistema="1-3-2-1">1-3-2-1</button>
+          <button type="button" class="btn-formation" data-sistema="1-2-2-2">1-2-2-2</button>
+          <button type="button" class="btn-formation btn-formation-alert" data-sistema="1-2-2-1">1-2-2-1 (Exp.)</button>
+        </div>
       </div>
 
       <div id="campo-tactico" class="pitch" aria-label="Cancha táctica de Fútbol 7">
@@ -63,13 +72,12 @@
           <div id="lista-suplentes" class="bench-grid"></div>
         </div>
 
-        <!-- Ficha técnica del jugador seleccionado -->
         <article id="ficha-jugador" class="player-card" aria-label="Ficha técnica del jugador">
           <div class="card-header">
             <div class="card-number" id="ficha-dorsal">13</div>
             <div class="card-title-wrap">
               <strong id="ficha-nombre" class="player-title-name">Maikol</strong>
-              <p id="ficha-rol" class="card-role">🧤 Portero</p>
+              <p id="ficha-rol" class="card-role">🧤 Arquero</p>
             </div>
             <button type="button" id="btn-editar-ficha-actual" class="btn-mini">✏️ Editar</button>
           </div>
@@ -81,32 +89,45 @@
 
     <!-- TAB 2: ESTRATEGIA -->
     <section id="tab-estrategia" role="tabpanel" aria-labelledby="btn-tab-estrategia" class="tab-panel">
-      <div class="info-card">
-        <h2>🧠 Sistema 1–2–1–2</h2>
-        <p><strong>Esquema:</strong> Portero, 2 centrales de cierre, 1 pivote organizador, 2 laterales de ida y vuelta y 1 delantero referencia.</p>
-        <ul class="clean-list">
-          <li>Bloque bajo + contragolpe vertical</li>
-          <li>Control del eje central con el pivote (#5)</li>
-          <li>Amplitud alternada por bandas</li>
-          <li><strong>Regla de oro:</strong> Nunca 2 laterales arriba al mismo tiempo</li>
-        </ul>
-      </div>
-
-      <div class="info-card">
-        <h2>⚔️ Fase Ofensiva</h2>
-        <div class="step-row">
-          <span class="step-pill">1. Salida limpia al #5</span>
-          <span class="step-pill">2. Pivote decide banda o vertical</span>
-          <span class="step-pill">3. Amplitud o ruptura</span>
-          <span class="step-pill">4. Definición #10</span>
+      <div class="info-card highlight-card">
+        <div class="card-badge-row">
+          <span class="sys-pill" id="estrategia-badge">1 · 2 · 3 · 1</span>
+          <span class="status-tag">Guía activa</span>
         </div>
-        <p><strong>Opción A (Banda):</strong> El pivote abre al lateral libre, centro al segundo palo para el delantero y cierre del lateral opuesto.</p>
-        <p><strong>Opción B (Vertical):</strong> Pase directo al espacio para el delantero cuando la defensa rival adelanta líneas.</p>
+        <h2 id="estrategia-titulo">Cómo jugar con 1–2–3–1</h2>
+        <p id="estrategia-resumen"></p>
+        <ul id="estrategia-claves" class="clean-list"></ul>
       </div>
 
       <div class="info-card">
-        <h2>🛡 Fase Defensiva</h2>
-        <p><strong>Bloque de 3:</strong> Los dos centrales + el pivote cierran carriles interiores mientras el delantero orienta la salida rival hacia una banda.</p>
+        <h2>⚔️ Sistemas del Equipo</h2>
+        <div class="scenario-item">
+          <h3>1–2–3–1 (Base / Equilibrio)</h3>
+          <p>2 centrales de cierre, línea de 3 volantes (Edson ancla, Sebastian armador, Alejo banda/ataque) y Jhair en punta. Control del mediocampo y transiciones rápidas.</p>
+        </div>
+        <div class="scenario-item">
+          <h3>1–3–2–1 (Defensivo / Protegiendo ventaja)</h3>
+          <p>El pivote baja a formar línea de 3 centrales para cerrar pasillos interiores. 2 volantes recuperadores y 1 delantero listo para el contragolpe.</p>
+        </div>
+        <div class="scenario-item">
+          <h3>1–2–2–2 (Ofensivo / Buscando el empate)</h3>
+          <p>2 defensas firmes, 2 mediocampistas mixtos y doble punta (Alejo y Jhair) para presionar alto y cargar el área rival.</p>
+        </div>
+        <div class="scenario-item">
+          <h3>⚠️ 1–2–2–1 (Inferioridad 6 vs 7 por expulsión)</h3>
+          <p>Se mantiene el arquero, 2 centrales cerrados, 2 volantes compactos que basculan juntos y 1 delantero de referencia. Prioridad: orden, cero espacios interiores y salidas largas.</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h2>🛡 Reglas de Oro</h2>
+        <div class="step-row">
+          <span class="step-pill">1. Salida limpia al eje</span>
+          <span class="step-pill">2. No dejar dos bandas vacías</span>
+          <span class="step-pill">3. Cobertura inmediata</span>
+          <span class="step-pill">4. Definición rápida</span>
+        </div>
+        <p><strong>Fase defensiva:</strong> Bloque compacto entre el borde del área y la mitad de la cancha. El delantero orienta al rival hacia las bandas.</p>
       </div>
     </section>
 
@@ -115,23 +136,46 @@
       <div class="info-card">
         <h2>📌 Escenarios de Partido</h2>
         <div class="scenario-item">
-          <h3>✅ Ganando</h3>
-          <p>Pivote baja a línea de 3 centrales. Laterales se repliegan al mediocampo y se prioriza posesión segura.</p>
+          <h3>✅ Ganando → Usa 1–3–2–1</h3>
+          <p>Asegura el arco con 3 atrás, evita pases filtrados y prioriza posesión corta para dormir el partido.</p>
         </div>
         <div class="scenario-item">
-          <h3>🔴 Perdiendo</h3>
-          <p>Laterales juegan más adelantados, el pivote pisa zona de mediapunta y se busca pase vertical rápido.</p>
+          <h3>🔴 Perdiendo → Usa 1–2–2–2</h3>
+          <p>Adelanta líneas, presiona la salida del rival y busca centros o paredes rápidas entre los dos delanteros.</p>
         </div>
         <div class="scenario-item">
-          <h3>⚠️ Inferioridad (6 vs 7)</h3>
-          <p>Formación <strong>1–3–1–1</strong>: el pivote pasa a tercer central, bloque compacto de 4 y balón largo al delantero.</p>
+          <h3>⚠️ Un jugador menos → Usa 1–2–2–1</h3>
+          <p>Compacta el equipo en bloque medio-bajo (2-2-1). No salgas a presionar desordenado; espera el error y aprovecha el espacio largo.</p>
         </div>
       </div>
 
       <div class="info-card">
-        <h2>🎯 Pelota Parada</h2>
-        <p><strong>Tiro libre ofensivo:</strong> Remate directo de #10 o #5; centrales siempre quedan en vigilancia defensiva.</p>
-        <p><strong>Tiro libre defensivo:</strong> Barrera de 2 jugadores, centrales cubren palos y portero ordena marcas.</p>
+        <h2>🎯 Técnica de Cobro de Penales</h2>
+        <p>En Fútbol 7 el arco es más reducido y el arquero cubre mucho espacio en el centro. La clave es <strong>decidir el lado antes de correr</strong> y no cambiar sobre la marcha.</p>
+
+        <div class="penalty-gallery">
+          <figure class="penalty-fig">
+            <img src="penal-zonas.jpg" alt="Zonas de definición en un penal de Fútbol 7" loading="lazy" />
+            <figcaption><strong>Zonas seguras:</strong> ángulos bajos pegados al palo y zona alta lateral.</figcaption>
+          </figure>
+          <figure class="penalty-fig">
+            <img src="penal-tecnica.jpg" alt="Postura corporal y pie de apoyo en el cobro de penal" loading="lazy" />
+            <figcaption><strong>Postura:</strong> pie de apoyo al lado del balón y torso levemente inclinado.</figcaption>
+          </figure>
+        </div>
+
+        <ul class="clean-list">
+          <li><strong>Carrera (3 a 5 pasos):</strong> Ángulo aproximado de 25° a 35° para dar potencia y control.</li>
+          <li><strong>Pie de apoyo:</strong> Apunta hacia el lado donde vas a patear, a un palmo del balón.</li>
+          <li><strong>Contacto:</strong> Borde interno para precisión rasa al palo, o empeine si buscas altura y potencia.</li>
+          <li><strong>Mirada:</strong> No telegrafíes el tiro; mira al balón en el último paso antes del impacto.</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h2>🥅 Pelota Parada</h2>
+        <p><strong>Tiro libre ofensivo:</strong> Remate directo de Sebastian (#10) o Jhair (#23); Yamamoto y Vesga quedan en vigilancia.</p>
+        <p><strong>Tiro libre defensivo:</strong> Barrera de 2 jugadores, centrales cubren palos y Maikol (#13) ordena marcas.</p>
       </div>
     </section>
 
@@ -139,8 +183,8 @@
     <section id="tab-contra" role="tabpanel" aria-labelledby="btn-tab-contra" class="tab-panel">
       <div class="info-card">
         <h2>⚡ Transición Defensa → Ataque</h2>
-        <p><strong>Tipo A (Por Banda — 4 a 6 seg):</strong> Recuperación en eje → descarga al pivote → lanzamiento al lateral en carrera → centro al #10.</p>
-        <p><strong>Tipo B (Vertical Directo):</strong> Despeje o saque rápido del portero al espacio para la diagonal del delantero.</p>
+        <p><strong>Tipo A (Por Banda — 4 a 6 seg):</strong> Recuperación en eje → descarga al armador (#10) → apertura a banda (#9 o #23) → centro al área.</p>
+        <p><strong>Tipo B (Vertical Directo):</strong> Saque rápido de Maikol (#13) al espacio para la diagonal del delantero.</p>
       </div>
 
       <div class="info-card">
@@ -160,9 +204,28 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: EQUIPO -->
+    <section id="tab-equipo" role="tabpanel" aria-labelledby="btn-tab-equipo" class="tab-panel">
+      <div class="info-card team-hero">
+        <img src="logo-fcsb.png" alt="Escudo FC San Bernardo" class="team-hero-logo" width="68" height="68" />
+        <div>
+          <h2>FC San Bernardo</h2>
+          <p class="team-subtitle">Plantilla Oficial · Fútbol 7 · Cancha San Bernardo</p>
+          <div class="team-stats-pills" id="resumen-plantilla-pills"></div>
+        </div>
+      </div>
+
+      <div id="grid-equipo-fotos" class="team-grid"></div>
+    </section>
   </main>
 
-  <!-- MODAL EDITOR DE NÓMINA EN ACORDEÓN PARA MÓVIL -->
+  <footer class="site-footer">
+    <p>Coach Board · FC San Bernardo</p>
+    <p class="footer-brand">Desarrollado por <strong>Yamamoto Websites</strong></p>
+  </footer>
+
+  <!-- MODAL EDITOR DE NÓMINA -->
   <div id="modal-nomina" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-nomina">
     <div class="modal-content">
       <div class="modal-header">
@@ -184,6 +247,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
